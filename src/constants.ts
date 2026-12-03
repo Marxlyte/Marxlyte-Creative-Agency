@@ -1,190 +1,150 @@
-import { Service, Testimonial, CaseStudy, ScannerQuestion } from './types';
+import { Service, ScannerQuestion } from './types';
 
 export const SERVICES: Service[] = [
   {
-    id: 'smm',
-    title: 'Social Media Management',
-    description: 'Complete handling of your social presence to build community and trust.',
-    icon: 'Users',
-    featured: true
-  },
-  {
-    id: 'sm-marketing',
-    title: 'Social Media Marketing',
-    description: 'Strategic campaigns designed to convert followers into loyal customers.',
-    icon: 'TrendingUp',
-    featured: true
-  },
-  {
-    id: 'pr',
-    title: 'PR & Brand Awareness',
-    description: 'Getting your brand featured where it matters most to build authority.',
-    icon: 'Megaphone',
-    featured: true
-  },
-  {
     id: 'web-design',
-    title: 'Website Design',
-    description: 'High-converting, premium websites that turn visitors into leads.',
-    icon: 'Layout'
+    title: 'Website Design & Engineering',
+    description:
+      'Conversion-first corporate websites, SaaS portals, and landing systems engineered for speed, accessibility, and lead capture.',
+    icon: 'Layout',
+    featured: true,
+  },
+  {
+    id: 'diagnostics',
+    title: 'Digital Diagnostics & Growth Audits',
+    description:
+      'Comprehensive technical, SEO, conversion, and competitive evaluations paired with actionable 30/60/90-day implementation plans.',
+    icon: 'ScanLine',
+    featured: true,
   },
   {
     id: 'paid-ads',
-    title: 'Paid Advertising',
-    description: 'Aggressive ROI-focused campaigns on Meta, Google, and LinkedIn.',
-    icon: 'Target'
-  },
-  {
-    id: 'content',
-    title: 'Content Creation',
-    description: 'Cinematic visuals and copy that demand attention in a crowded feed.',
-    icon: 'Video'
-  },
-  {
-    id: 'branding',
-    title: 'Branding',
-    description: 'Developing a visual identity that positions you as a premium leader.',
-    icon: 'Palette'
+    title: 'Paid Media & Performance Acquisition',
+    description:
+      'Disciplined campaign architectures across Meta, Google Search, and LinkedIn built around qualified pipeline rather than vanity clicks.',
+    icon: 'Target',
+    featured: true,
   },
   {
     id: 'seo',
-    title: 'SEO',
-    description: 'Dominating search results so customers find you first.',
-    icon: 'Search'
+    title: 'Technical SEO & Search Authority',
+    description:
+      'Structured metadata, crawl optimisation, schema architecture, and intent-driven content hubs that earn durable organic traffic.',
+    icon: 'Search',
   },
   {
-    id: 'lead-gen',
-    title: 'Lead Generation',
-    description: 'Building automated systems that fill your pipeline daily.',
-    icon: 'UserPlus'
+    id: 'branding',
+    title: 'Brand Identity & Executive Creative',
+    description:
+      'Cohesive visual systems, editorial storytelling, and high-trust digital branding tailored for premium market positioning.',
+    icon: 'Palette',
   },
   {
-    id: 'funnels',
-    title: 'Funnel Building',
-    description: 'Optimized customer journeys that maximize lifetime value.',
-    icon: 'Filter'
-  }
+    id: 'sm-marketing',
+    title: 'Social Media & Automated Lead Funnels',
+    description:
+      'End-to-end social management paired with WhatsApp, CRM, and email capture workflows that convert attention into conversations.',
+    icon: 'TrendingUp',
+  },
 ];
 
-export const TESTIMONIALS: Testimonial[] = [
+export const INDUSTRIES_SERVED = [
   {
-    id: '1',
-    name: 'Sarah Jenkins',
-    role: 'CEO',
-    company: 'Luxe Interiors',
-    content: 'Marxlyte transformed our invisible brand into a market leader. Our leads increased by 300% in just 3 months.',
-    image: 'https://picsum.photos/seed/sarah/200/200',
-    outcome: '+300% Lead Growth'
+    name: 'Technology & SaaS',
+    detail: 'Product positioning, onboarding funnels, and technical demand capture.',
+    icon: 'Cpu',
   },
   {
-    id: '2',
-    name: 'Marcus Chen',
-    role: 'Founder',
-    company: 'TechFlow Solutions',
-    content: 'The Business Growth Scanner was a wake-up call. Their strategy fixed our leaking funnel immediately.',
-    image: 'https://picsum.photos/seed/marcus/200/200',
-    outcome: '2.4x Revenue Increase'
+    name: 'Professional & Advisory Firms',
+    detail: 'Executive credibility, automated consultation booking, and search authority.',
+    icon: 'Briefcase',
   },
   {
-    id: '3',
-    name: 'Elena Rodriguez',
-    role: 'Marketing Director',
-    company: 'Nova Beauty',
-    content: 'Finally, an agency that actually brings customers instead of just vanity metrics. Aggressive and effective.',
-    image: 'https://picsum.photos/seed/elena/200/200',
-    outcome: '50k+ New Followers'
-  }
+    name: 'E-Commerce & Retail',
+    detail: 'Checkout UX optimisation, product storytelling, and full-funnel ROAS tracking.',
+    icon: 'ShoppingBag',
+  },
+  {
+    name: 'Real Estate & Architecture',
+    detail: 'High-trust portfolio showcases paired with WhatsApp & CRM buyer qualification.',
+    icon: 'Building2',
+  },
+  {
+    name: 'Healthcare & Wellness',
+    detail: 'Patient acquisition systems, local search visibility, and compliant conversion flows.',
+    icon: 'HeartPulse',
+  },
+  {
+    name: 'Education & Training',
+    detail: 'Cohort enrollment funnels, webinar pipelines, and brand trust architecture.',
+    icon: 'GraduationCap',
+  },
+];
+
+export const PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Diagnose & Audit',
+    description:
+      'We inspect live website performance, technical SEO, tracking instrumentation, and competitive positioning to expose hidden conversion leaks.',
+  },
+  {
+    step: '02',
+    title: 'Architect Strategy',
+    description:
+      'We define clear acquisition objectives, buyer journeys, messaging pillars, and a sequenced 30/60/90-day execution roadmap.',
+  },
+  {
+    step: '03',
+    title: 'Engineer & Launch',
+    description:
+      'Our specialists build high-converting web experiences, analytics attribution, studio visuals, and targeted paid/organic campaigns.',
+  },
+  {
+    step: '04',
+    title: 'Measure & Compound',
+    description:
+      'Weekly telemetry reviews tighten cost per acquisition, eliminate friction, and scale the channels driving verified revenue.',
+  },
+];
+
+export const LOCAL_FALLBACK_IMAGES = [
+  '/assets/images/project_digital_platform_1796322445939.jpg',
+  '/assets/images/usecase_growth_strategy_1796322445165.jpg',
+  '/assets/images/usecase_automation_lab_1796322445083.jpg',
+  '/assets/images/project_creative_studio_1796322445171.jpg',
+  '/assets/images/hero_navy_studio_1796322445239.jpg',
+  '/assets/images/about_leadership_team_1796322445700.jpg',
 ];
 
 export const SCANNER_QUESTIONS: ScannerQuestion[] = [
   {
     id: 1,
-    question: "How often do you post on social media?",
+    question: 'How often do you post on social media?',
     options: [
-      { label: "Daily", score: 90, category: 'social' },
-      { label: "Weekly", score: 60, category: 'social' },
-      { label: "Rarely", score: 30, category: 'social' },
-      { label: "Never", score: 0, category: 'social' }
-    ]
+      { label: 'Daily', score: 90, category: 'social' },
+      { label: 'Weekly', score: 60, category: 'social' },
+      { label: 'Rarely', score: 30, category: 'social' },
+      { label: 'Never', score: 0, category: 'social' },
+    ],
   },
   {
     id: 2,
-    question: "Do you currently run paid advertisements?",
+    question: 'Do you currently run paid advertisements?',
     options: [
-      { label: "Yes, consistently", score: 95, category: 'leads' },
-      { label: "Sometimes", score: 60, category: 'leads' },
-      { label: "Rarely", score: 30, category: 'leads' },
-      { label: "Never", score: 0, category: 'leads' }
-    ]
+      { label: 'Yes, consistently', score: 95, category: 'leads' },
+      { label: 'Sometimes', score: 60, category: 'leads' },
+      { label: 'Rarely', score: 30, category: 'leads' },
+      { label: 'Never', score: 0, category: 'leads' },
+    ],
   },
   {
     id: 3,
-    question: "Does your business have a website?",
+    question: 'Does your business have a website?',
     options: [
-      { label: "Yes, and it performs well", score: 95, category: 'website' },
-      { label: "Yes, but it needs improvement", score: 50, category: 'website' },
-      { label: "No website yet", score: 0, category: 'website' }
-    ]
+      { label: 'Yes, and it performs well', score: 95, category: 'website' },
+      { label: 'Yes, but it needs improvement', score: 50, category: 'website' },
+      { label: 'No website yet', score: 0, category: 'website' },
+    ],
   },
-  {
-    id: 4,
-    question: "How do most customers currently find you?",
-    options: [
-      { label: "Paid Ads / Social", score: 90, category: 'visibility' },
-      { label: "Referrals", score: 60, category: 'visibility' },
-      { label: "Walk-ins", score: 40, category: 'visibility' },
-      { label: "I am not sure", score: 10, category: 'visibility' }
-    ]
-  },
-  {
-    id: 5,
-    question: "Do you have a system for following up with leads?",
-    options: [
-      { label: "Yes, automated", score: 100, category: 'leads' },
-      { label: "Yes, manual", score: 60, category: 'leads' },
-      { label: "No", score: 0, category: 'leads' }
-    ]
-  },
-  {
-    id: 6,
-    question: "How would you rate your branding?",
-    options: [
-      { label: "Excellent", score: 95, category: 'branding' },
-      { label: "Average", score: 50, category: 'branding' },
-      { label: "Poor", score: 10, category: 'branding' }
-    ]
-  }
-];
-
-export const SERVICE_FINDER_QUESTIONS = [
-  {
-    id: 1,
-    question: "What is your primary business goal right now?",
-    options: [
-      { label: "Get more high-quality leads", services: ['lead-gen', 'paid-ads', 'funnels'] },
-      { label: "Build brand authority & trust", services: ['pr', 'branding', 'content'] },
-      { label: "Increase social media presence", services: ['smm', 'sm-marketing', 'content'] },
-      { label: "Improve website performance", services: ['web-design', 'seo', 'funnels'] }
-    ]
-  },
-  {
-    id: 2,
-    question: "What is your biggest marketing challenge?",
-    options: [
-      { label: "Nobody knows we exist", services: ['seo', 'pr', 'smm'] },
-      { label: "We get traffic but no sales", services: ['funnels', 'web-design', 'lead-gen'] },
-      { label: "Our content looks unprofessional", services: ['content', 'branding'] },
-      { label: "We don't have time for marketing", services: ['smm', 'lead-gen'] }
-    ]
-  },
-  {
-    id: 3,
-    question: "Which platform is most important for your audience?",
-    options: [
-      { label: "Instagram / Facebook", services: ['smm', 'sm-marketing', 'paid-ads'] },
-      { label: "LinkedIn (B2B)", services: ['paid-ads', 'lead-gen', 'pr'] },
-      { label: "Google Search", services: ['seo', 'paid-ads'] },
-      { label: "All of the above", services: ['smm', 'paid-ads', 'branding'] }
-    ]
-  }
 ];

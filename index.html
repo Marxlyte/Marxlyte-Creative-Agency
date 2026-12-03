@@ -3,15 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Marxlyte Digital — Digital Marketing Agency</title>
-    <meta name="description" content="Digital marketing agency focused on growth." />
-    <meta property="og:title" content="Marxlyte Digital" />
-    <meta property="og:description" content="Digital marketing agency focused on growth." />
+    <meta name="theme-color" content="#0A1D3B" />
+    <title>Marxlyte Digital — Digital Strategy, Engineering &amp; Growth Systems</title>
+    <meta
+      name="description"
+      content="Marxlyte Digital builds conversion-focused websites, automated digital business audits, and measurable growth engines for ambitious brands."
+    />
+    <meta property="og:title" content="Marxlyte Digital — Strategy, Engineering &amp; Growth" />
+    <meta
+      property="og:description"
+      content="Automated digital business audits, conversion web engineering, and transparent performance acquisition."
+    />
     <link rel="icon" type="image/jpeg" href="/assets/aistudio/FB_IMG_1733792030904_936f0b07.jpg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('marxlyte_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

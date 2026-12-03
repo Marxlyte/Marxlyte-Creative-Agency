@@ -1,352 +1,465 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { SCANNER_QUESTIONS } from '../constants';
-import { ScannerResult } from '../types';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Globe,
+  Loader2,
+  Mail,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 import { cn } from '../lib/utils';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, Tooltip } from 'recharts';
-import { CheckCircle2, AlertTriangle, Zap, ArrowRight, RefreshCcw } from 'lucide-react';
+
+const SOCIAL_CHOICES = ['Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'X / Twitter', 'YouTube'];
 
 export default function BusinessGrowthScanner() {
-  const [step, setStep] = useState<'intro' | 'questions' | 'loading' | 'results'>('intro');
-  const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [results, setResults] = useState<ScannerResult | null>(null);
-  const [loadingText, setLoadingText] = useState("");
+  const navigate = useNavigate();
 
-  const loadingMessages = [
-    "Analyzing your business visibility...",
-    "Checking your online presence...",
-    "Calculating growth potential...",
-    "Scanning for missed opportunities...",
-    "Generating your custom report..."
-  ];
+  const [businessName, setBusinessName] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [location, setLocation] = useState('');
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [socialPlatforms, setSocialPlatforms] = useState<string[]>([]);
+  const [primaryObjective, setPrimaryObjective] = useState('');
+  const [targetAudience, setTargetAudience] = useState('');
+  const [competitorWebsitesRaw, setCompetitorWebsitesRaw] = useState('');
+  const [additionalInfo, setAdditionalInfo] = useState('');
 
-  useEffect(() => {
-    if (step === 'loading') {
-      let i = 0;
-      const interval = setInterval(() => {
-        setLoadingText(loadingMessages[i % loadingMessages.length]);
-        i++;
-        if (i >= loadingMessages.length * 2) {
-          clearInterval(interval);
-          calculateResults();
-        }
-      }, 800);
-      return () => clearInterval(interval);
+  const [scanning, setScanning] = useState(false);
+  const [scanStage, setScanStage] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [completed, setCompleted] = useState<{
+    reportCode: string;
+    scanCode: string;
+    overallScore: number;
+    ratingLabel: string;
+    coveragePercent: number;
+    pdfUrl: string;
+    reportUrl: string;
+    emailDelivery: { applicant: { status: string; error?: string }; admin: { status: string } };
+  } | null>(null);
+
+  const toggleSocial = (platform: string) => {
+    setSocialPlatforms((prev) =>
+      prev.includes(platform) ? prev.filter((p) => p !== platform) : [...prev, platform]
+    );
+  };
+
+  const handleStartScan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (scanning) return;
+
+    if (!businessName.trim() || !websiteUrl.trim() || !industry.trim() || !location.trim()) {
+      setError('Business name, website URL, industry, and location are required.');
+      return;
     }
-  }, [step]);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('A valid business email address is mandatory so we can deliver your audit report.');
+      return;
+    }
+    if (!fullName.trim() || !primaryObjective.trim() || !targetAudience.trim()) {
+      setError('Full name, primary business objective, and target audience are required.');
+      return;
+    }
 
-  const handleAnswer = (score: number) => {
-    const newAnswers = { ...answers, [currentQuestion]: score };
-    setAnswers(newAnswers);
+    setError(null);
+    setScanning(true);
+    setScanStage('Validating URL & fetching live website metadata...');
 
-    if (currentQuestion < SCANNER_QUESTIONS.length - 1) {
-      setCurrentQuestion(currentQuestion + 1);
-    } else {
-      setStep('loading');
+    const stageTimer1 = setTimeout(
+      () => setScanStage('Inspecting technical SEO, crawl files, conversion forms & analytics pixels...'),
+      1800
+    );
+    const stageTimer2 = setTimeout(
+      () => setScanStage('Evaluating 9 weighted audit categories & compiling 30/60/90-day report...'),
+      3800
+    );
+
+    try {
+      const competitorWebsites = competitorWebsitesRaw
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const res = await fetch('/api/scans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessName,
+          websiteUrl,
+          industry,
+          location,
+          email,
+          fullName,
+          phone,
+          socialPlatforms,
+          primaryObjective,
+          targetAudience,
+          competitorWebsites,
+          additionalInfo,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Automated website scan failed. Please verify the URL and try again.');
+      }
+
+      setCompleted({
+        reportCode: data.reportCode,
+        scanCode: data.scanCode,
+        overallScore: data.report.overallScore,
+        ratingLabel: data.report.ratingLabel,
+        coveragePercent: data.report.coveragePercent,
+        pdfUrl: data.pdfUrl,
+        reportUrl: data.reportUrl,
+        emailDelivery: data.emailDelivery,
+      });
+    } catch (err: any) {
+      setError(err?.message || 'Unable to complete automated scan.');
+    } finally {
+      clearTimeout(stageTimer1);
+      clearTimeout(stageTimer2);
+      setScanning(false);
     }
   };
 
-  const calculateResults = () => {
-    const categories = {
-      visibility: 0,
-      leads: 0,
-      branding: 0,
-      social: 0,
-      website: 0
-    };
-
-    SCANNER_QUESTIONS.forEach((q, idx) => {
-      const score = answers[idx] || 0;
-      const category = q.options[0].category; // Simplified for this logic
-      categories[category] = (categories[category] + score) / (categories[category] ? 2 : 1);
-    });
-
-    const overallScore = Object.values(categories).reduce((a, b) => a + b, 0) / 5;
-
-    setResults({ overallScore, categories });
-    setStep('results');
-  };
-
-  const chartData = results ? [
-    { name: 'Visibility', score: results.categories.visibility },
-    { name: 'Leads', score: results.categories.leads },
-    { name: 'Branding', score: results.categories.branding },
-    { name: 'Social', score: results.categories.social },
-    { name: 'Website', score: results.categories.website },
-  ] : [];
-
-  const getScoreColor = (score: number) => {
-    if (score < 40) return '#ef4444'; // red
-    if (score < 70) return '#f59e0b'; // amber
-    return '#10b981'; // green
-  };
-
-  const getStatusText = (score: number) => {
-    if (score < 40) return 'CRITICAL';
-    if (score < 60) return 'WEAK';
-    if (score < 80) return 'GROWING';
-    return 'STRONG';
-  };
+  const inputCls =
+    'w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563] focus:border-[#C6972C] focus:outline-none text-[#0A1D3B] dark:text-white text-sm';
 
   return (
-    <section id="scanner" className="py-24 px-6 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto">
-        <AnimatePresence mode="wait">
-          {step === 'intro' && (
-            <motion.div
-              key="intro"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="text-center space-y-8"
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-brand-orange text-sm font-medium">
-                <Zap className="w-4 h-4" />
-                <span>Free Instant Audit</span>
-              </div>
-              <h2 className="text-4xl md:text-6xl font-bold leading-tight">
-                Business Growth <span className="text-brand-orange">Scanner</span>
-              </h2>
-              <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-                Discover the hidden gaps in your marketing strategy. Our AI-powered scanner analyzes your visibility, branding, and lead generation in seconds.
-              </p>
-              <button
-                onClick={() => setStep('questions')}
-                className="group relative px-8 py-4 bg-brand-orange text-white font-bold rounded-full overflow-hidden transition-all hover:scale-105 active:scale-95"
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  Start Scanning Now
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </span>
-                <div className="absolute inset-0 bg-linear-to-r from-orange-600 to-brand-orange opacity-0 group-hover:opacity-100 transition-opacity" />
-              </button>
-            </motion.div>
-          )}
+    <section
+      id="scanner"
+      className="py-20 lg:py-24 px-6 bg-white dark:bg-[#050D1E] border-b border-[#E5E0D5] dark:border-[#1E3563]"
+    >
+      <div className="max-w-5xl mx-auto space-y-10">
+        <div className="text-center space-y-3">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B] inline-flex items-center gap-2">
+            <Zap className="w-4 h-4" />
+            <span>Evidence-Based Automated Audit</span>
+          </p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+            Scan My Business
+          </h2>
+          <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">
+            Enter your live website URL and business details. Our engine inspects technical health, SEO, conversion readiness, tracking pixels, and customer experience to build a 23-section report.
+          </p>
+        </div>
 
-          {step === 'questions' && (
-            <motion.div
-              key="questions"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="glass-card p-8 md:p-12"
-            >
-              <div className="mb-8">
-                <div className="flex justify-between text-sm text-gray-500 mb-2">
-                  <span>Question {currentQuestion + 1} of {SCANNER_QUESTIONS.length}</span>
-                  <span>{Math.round(((currentQuestion + 1) / SCANNER_QUESTIONS.length) * 100)}% Complete</span>
+        {completed ? (
+          <div className="surface-card p-8 md:p-12 space-y-8 glow-primary">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-[#E5E0D5] dark:border-[#1E3563] pb-8">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-bold">
+                  <CheckCircle2 className="w-5 h-5" />
+                  <span>Automated Audit Report Generated</span>
                 </div>
-                <div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
-                  <motion.div
-                    className="h-full bg-brand-orange"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${((currentQuestion + 1) / SCANNER_QUESTIONS.length) * 100}%` }}
+                <h3 className="text-3xl font-extrabold text-[#0A1D3B] dark:text-white">
+                  {businessName}
+                </h3>
+                <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  Report ID: {completed.reportCode} · Scan ID: {completed.scanCode}
+                </p>
+              </div>
+              <div className="p-6 rounded-2xl bg-[#0A1D3B] border border-[#C6972C]/60 text-center min-w-[190px]">
+                <div className="text-4xl font-black text-[#E2B84B] tabular-nums">
+                  {completed.overallScore}/100
+                </div>
+                <div className="text-xs font-bold text-white mt-1">{completed.ratingLabel}</div>
+                <div className="text-[11px] text-slate-300 mt-1 tabular-nums">
+                  {completed.coveragePercent}% framework coverage
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563]">
+                <div className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold">
+                  Email Delivery Status
+                </div>
+                <div className="font-semibold text-[#0A1D3B] dark:text-white mt-1">
+                  {completed.emailDelivery.applicant.status === 'sent'
+                    ? `Report sent to ${email}`
+                    : `Report ready online (${completed.emailDelivery.applicant.error || 'email provider unconfigured'})`}
+                </div>
+              </div>
+              <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563]">
+                <div className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-semibold">
+                  Team Submission Status
+                </div>
+                <div className="font-semibold text-[#0A1D3B] dark:text-white mt-1">
+                  Saved to Marxlyte Audit Database for strategist review
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-4">
+              <button
+                type="button"
+                onClick={() => navigate(completed.reportUrl)}
+                className="btn-primary gap-2"
+              >
+                View Full Interactive Report
+                <ExternalLink className="w-4 h-4" />
+              </button>
+              <a
+                href={completed.pdfUrl}
+                className="px-6 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#C6972C]/60 hover:border-[#C6972C] text-[#0A1D3B] dark:text-white font-bold inline-flex items-center gap-2 transition-colors"
+              >
+                <Download className="w-4 h-4 text-[#9E7416] dark:text-[#E2B84B]" />
+                Download PDF Report
+              </a>
+              <button
+                type="button"
+                onClick={() => setCompleted(null)}
+                className="px-6 py-3 rounded-xl border border-[#E5E0D5] dark:border-[#1E3563] text-slate-600 dark:text-slate-300 hover:border-[#C6972C] font-semibold transition-colors cursor-pointer"
+              >
+                Scan Another Website
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleStartScan} className="surface-card p-6 md:p-10 space-y-6 glow-primary">
+            <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#C6972C]/40 flex items-start gap-3">
+              <Mail className="w-5 h-5 text-[#9E7416] dark:text-[#E2B84B] shrink-0 mt-0.5" />
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                <strong className="text-[#0A1D3B] dark:text-white">Report Delivery Notice:</strong> Your digital audit report and PDF link will be sent to your business email address and logged for our audit specialists.
+              </p>
+            </div>
+
+            {error && (
+              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-700 dark:text-red-300 flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <span className="text-sm">{error}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Business Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. Horizon Advisory"
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Website URL *
+                </label>
+                <div className="relative">
+                  <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                  <input
+                    type="text"
+                    required
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    placeholder="https://example.com"
+                    className={`${inputCls} pl-10`}
                   />
                 </div>
               </div>
 
-              <h3 className="text-2xl md:text-3xl font-bold mb-8">
-                {SCANNER_QUESTIONS[currentQuestion].question}
-              </h3>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {SCANNER_QUESTIONS[currentQuestion].options.map((option, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleAnswer(option.score)}
-                    className="p-6 text-left rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-brand-orange/50 transition-all group"
-                  >
-                    <span className="text-lg font-medium group-hover:text-brand-orange transition-colors">
-                      {option.label}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {step === 'loading' && (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="text-center space-y-12 py-20"
-            >
-              <div className="relative w-32 h-32 mx-auto">
-                <motion.div
-                  className="absolute inset-0 border-4 border-brand-orange/20 rounded-full"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Business Industry *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  placeholder="e.g. E-commerce, Fintech, Hospitality"
+                  className={inputCls}
                 />
-                <motion.div
-                  className="absolute inset-0 border-4 border-t-brand-orange rounded-full"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Business Location *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="City, Country"
+                  className={inputCls}
                 />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Zap className="w-12 h-12 text-brand-orange animate-pulse" />
-                </div>
-              </div>
-              <div className="space-y-4">
-                <h3 className="text-2xl font-bold text-gradient">{loadingText}</h3>
-                <p className="text-gray-500">Our AI is processing your data points...</p>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 'results' && results && (
-            <motion.div
-              key="results"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="space-y-8"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 glass-card p-8">
-                  <h3 className="text-2xl font-bold mb-6">Growth Potential Analysis</h3>
-                  <div className="h-[300px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={chartData}>
-                        <XAxis dataKey="name" stroke="#666" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis hide domain={[0, 100]} />
-                        <Tooltip
-                          contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px' }}
-                          itemStyle={{ color: '#fff' }}
-                        />
-                        <Bar dataKey="score" radius={[4, 4, 0, 0]}>
-                          {chartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={getScoreColor(entry.score)} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </div>
-
-                <div className="glass-card p-8 flex flex-col items-center justify-center text-center space-y-4">
-                  <span className="text-sm font-medium text-gray-500 uppercase tracking-widest">Overall Score</span>
-                  <div className="relative">
-                    <svg className="w-32 h-32">
-                      <circle
-                        cx="64"
-                        cy="64"
-                        r="58"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="8"
-                        className="text-white/5"
-                      />
-                      <motion.circle
-                        cx="64"
-                        cy="64"
-                        r="58"
-                        fill="none"
-                        stroke={getScoreColor(results.overallScore)}
-                        strokeWidth="8"
-                        strokeDasharray={364.4}
-                        initial={{ strokeDashoffset: 364.4 }}
-                        animate={{ strokeDashoffset: 364.4 - (364.4 * results.overallScore) / 100 }}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-4xl font-bold">{Math.round(results.overallScore)}</span>
-                    </div>
-                  </div>
-                  <span className={cn(
-                    "px-4 py-1 rounded-full text-xs font-bold tracking-tighter",
-                    results.overallScore < 40 ? "bg-red-500/20 text-red-500" :
-                    results.overallScore < 70 ? "bg-white/10 text-brand-orange" :
-                    "bg-emerald-500/20 text-emerald-500"
-                  )}>
-                    {getStatusText(results.overallScore)}
-                  </span>
-                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="glass-card p-8 space-y-6">
-                  <h4 className="text-xl font-bold flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-amber-500" />
-                    Estimated Monthly Losses
-                  </h4>
-                  <ul className="space-y-4">
-                    {results.overallScore < 60 && (
-                      <li className="flex gap-3 text-gray-400">
-                        <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0" />
-                        <span>You may be missing up to 30-50 leads every month due to low visibility.</span>
-                      </li>
-                    )}
-                    {results.categories.branding < 60 && (
-                      <li className="flex gap-3 text-gray-400">
-                        <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0" />
-                        <span>Weak branding is likely costing your business trust and premium positioning.</span>
-                      </li>
-                    )}
-                    <li className="flex gap-3 text-gray-400">
-                      <div className="w-1.5 h-1.5 rounded-full bg-red-500 mt-2 shrink-0" />
-                      <span>Without automated follow-up, you are leaving money on the table daily.</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="glass-card p-8 space-y-6">
-                  <h4 className="text-xl font-bold flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                    Recommended Action Plan
-                  </h4>
-                  <div className="space-y-3">
-                    {results.categories.social < 70 && (
-                      <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-sm">
-                        Implement a consistent 7-day content strategy
-                      </div>
-                    )}
-                    {results.categories.leads < 70 && (
-                      <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-sm">
-                        Launch ROI-focused paid advertising campaigns
-                      </div>
-                    )}
-                    <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-sm">
-                      Optimize website for high-conversion lead capture
-                    </div>
-                  </div>
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Business Email (Mandatory) *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="founder@company.com"
+                  className={inputCls}
+                />
               </div>
 
-              <div className="text-center pt-8">
-                <h3 className="text-2xl md:text-3xl font-bold mb-4">Your Business Has More Potential Than You Think</h3>
-                <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
-                  Do not keep losing customers because of weak marketing. Let Marxlyte build a strategy that helps you grow faster.
-                </p>
-                <div className="flex flex-wrap justify-center gap-4">
-                  <a 
-                    href="https://wa.me/2347063849067?text=I%20just%20completed%20the%20Marxlyte%20Business%20Growth%20Scanner%20and%20I%20want%20my%20full%20strategy."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-8 py-4 bg-brand-orange text-white font-bold rounded-full hover:scale-105 transition-transform flex items-center gap-2"
-                  >
-                    Get My Full Strategy
-                    <ArrowRight className="w-5 h-5" />
-                  </a>
-                  <button
-                    onClick={() => {
-                      setStep('intro');
-                      setCurrentQuestion(0);
-                      setAnswers({});
-                    }}
-                    className="px-8 py-4 bg-white/10 text-white font-bold rounded-full hover:bg-white/20 transition-colors flex items-center gap-2"
-                  >
-                    <RefreshCcw className="w-4 h-4" />
-                    Scan Again
-                  </button>
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className={inputCls}
+                />
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Phone Number (Optional)
+                </label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+234 800 000 0000"
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Primary Business Objective *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={primaryObjective}
+                  onChange={(e) => setPrimaryObjective(e.target.value)}
+                  placeholder="e.g. Generate 50 qualified inbound leads/month"
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Target Audience *
+              </label>
+              <input
+                type="text"
+                required
+                value={targetAudience}
+                onChange={(e) => setTargetAudience(e.target.value)}
+                placeholder="Who are your ideal buyers?"
+                className={inputCls}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 block">
+                Main Social Media Platforms
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {SOCIAL_CHOICES.map((p) => {
+                  const active = socialPlatforms.includes(p);
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => toggleSocial(p)}
+                      className={cn(
+                        'px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer',
+                        active
+                          ? 'bg-[#0A1D3B] dark:bg-[#C6972C] border-[#C6972C] text-white dark:text-[#050D1E]'
+                          : 'bg-[#FAF7F2] dark:bg-[#0A1733] border-[#E5E0D5] dark:border-[#1E3563] text-slate-700 dark:text-slate-200 hover:border-[#C6972C]'
+                      )}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Competitor Websites (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={competitorWebsitesRaw}
+                  onChange={(e) => setCompetitorWebsitesRaw(e.target.value)}
+                  placeholder="https://competitor1.com, https://competitor2.com"
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Additional Information
+                </label>
+                <textarea
+                  rows={2}
+                  value={additionalInfo}
+                  onChange={(e) => setAdditionalInfo(e.target.value)}
+                  placeholder="Key challenges or launch timelines..."
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E5E0D5] dark:border-[#1E3563]">
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <ShieldCheck className="w-4 h-4 text-[#9E7416] dark:text-[#E2B84B]" />
+                <span>Real evidence scan · Missing private metrics marked Not Available</span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={scanning}
+                className="btn-primary px-8 py-4 gap-2 disabled:opacity-60"
+              >
+                {scanning ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>{scanStage || 'Scanning Business...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4" />
+                    <span>Run Full Business Scan</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="text-center text-sm text-slate-600 dark:text-slate-300">
+          Want a human strategist intake without running an automated crawl first?{' '}
+          <Link
+            to="/free-audit"
+            className="text-[#9E7416] dark:text-[#E2B84B] font-bold hover:underline"
+          >
+            Complete the 5-Step Free Audit Questionnaire
+          </Link>
+        </div>
       </div>
     </section>
   );

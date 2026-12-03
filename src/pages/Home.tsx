@@ -1,198 +1,517 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import * as Icons from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink, X } from 'lucide-react';
 import Hero from '../components/Hero';
 import Services from '../components/Services';
+import BusinessGrowthScanner from '../components/BusinessGrowthScanner';
 import ROICalculator from '../components/ROICalculator';
 import Testimonials from '../components/Testimonials';
 import Contact from '../components/Contact';
-import { motion } from 'motion/react';
-import { TrendingDown, AlertCircle, Zap } from 'lucide-react';
+import { useCms, type CmsProject, type CmsUseCase } from '../context/CmsContext';
+import { INDUSTRIES_SERVED, PROCESS_STEPS } from '../constants';
+import { AnimatedMetric, ParallaxFrame, Reveal } from '../components/MotionPrimitives';
 
 export default function Home() {
+  const { cms } = useCms();
+  const s = cms.settings;
+
+  const [selectedUseCase, setSelectedUseCase] = useState<CmsUseCase | null>(null);
+  const [selectedProject, setSelectedProject] = useState<CmsProject | null>(null);
+
+  const featuredUseCases = (
+    cms.useCases.filter((u) => u.featured).length > 0
+      ? cms.useCases.filter((u) => u.featured)
+      : cms.useCases
+  ).slice(0, 3);
+
+  const featuredProjects = (
+    cms.projects.filter((p) => p.featured).length > 0
+      ? cms.projects.filter((p) => p.featured)
+      : cms.projects
+  ).slice(0, 3);
+
   return (
     <div className="space-y-0">
+      {/* 1. Hero Section */}
       <Hero />
-      
-      <section className="py-32 px-6 bg-bg-secondary text-white relative overflow-hidden border-y border-border-subtle">
-        {/* Background Texture/Image */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
-          <img 
-            src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1920" 
-            alt="Data Background" 
-            className="w-full h-full object-cover"
-            referrerPolicy="no-referrer"
-          />
-          <div className="absolute inset-0 bg-linear-to-b from-bg-secondary via-transparent to-bg-secondary" />
-        </div>
 
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="space-y-10"
-          >
-            <h2 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.85]">
-              YOUR BUSINESS <br /> IS <span className="text-primary-light italic underline decoration-primary/50">INVISIBLE.</span>
-            </h2>
-            <p className="text-2xl font-medium text-text-secondary leading-relaxed max-w-xl">
-              While you work, your competitors are getting the attention you deserve. Every day you wait is a day of lost leads and revenue.
-            </p>
-            <motion.div 
-              whileHover={{ x: 10 }}
-              className="flex items-center gap-6 p-6 bg-card-bg rounded-[2rem] border border-border-subtle w-fit"
-            >
-              <div className="w-20 h-20 rounded-2xl bg-primary text-white flex items-center justify-center shadow-2xl shadow-primary/30">
-                <TrendingDown className="w-10 h-10" />
-              </div>
-              <div>
-                <p className="text-2xl font-black tracking-tight text-primary-light">Invisibility = Zero Growth</p>
-                <p className="text-sm text-text-secondary font-bold uppercase tracking-widest">Market Reality Check</p>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9, rotate: 5 }}
-            whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative"
-          >
-            <div className="glass-card p-12 space-y-8 rounded-[3rem] shadow-2xl shadow-primary/15">
-              <div className="flex items-center gap-4 text-primary-light">
-                <AlertCircle className="w-8 h-8" />
-                <span className="font-black uppercase tracking-[0.3em] text-sm">Market Warning</span>
-              </div>
-              <div className="space-y-2">
-                <p className="text-5xl md:text-6xl font-black tracking-tighter italic">6 Months of Silence</p>
-                <p className="text-xl text-text-secondary leading-relaxed">Ignoring marketing for 6 months leads to a 40% drop in brand recall and a permanent loss of market share to aggressive competitors.</p>
-              </div>
-              <div className="space-y-4">
-                <div className="h-4 w-full bg-white/10 rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: "100%" }}
-                    whileInView={{ width: "20%" }}
-                    transition={{ duration: 3, delay: 0.5, ease: "easeInOut" }}
-                    className="h-full bg-linear-to-r from-primary to-primary-light shadow-[0_0_20px_rgba(110,0,157,0.85)]" 
-                  />
-                </div>
-                <div className="flex justify-between text-sm font-black tracking-widest uppercase">
-                  <span className="text-text-secondary">Visibility Decay</span>
-                  <span className="text-primary-light">Critical Level</span>
-                </div>
-              </div>
+      {/* 2. What We Do & Value Proposition */}
+      <section className="py-20 lg:py-24 px-6 bg-white dark:bg-[#050D1E] border-b border-[#E5E0D5] dark:border-[#1E3563]">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <ParallaxFrame offset={24} className="lg:col-span-5">
+            <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-[#E5E0D5] dark:border-[#1E3563] shadow-xl bg-[#0A1D3B]">
+              <img
+                src="/assets/images/about_leadership_team_1796322445700.jpg"
+                alt="Marxlyte leadership strategy consultation"
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-          </motion.div>
+          </ParallaxFrame>
+
+          <Reveal className="lg:col-span-7 space-y-6">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+              What We Do
+            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white leading-tight">
+              {s.whatWeDoTitle}
+            </h2>
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+              {s.whatWeDoDescription}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              {[
+                'Evidence-Backed Technical & SEO Diagnostics',
+                'Conversion-First Web Design & Funnel Systems',
+                'Transparent Attribution & Analytics Instrumentation',
+                'Executive Creative & Authority Positioning',
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0F2144] border border-[#E5E0D5] dark:border-[#1E3563] flex items-start gap-3"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-[#9E7416] dark:text-[#E2B84B] shrink-0 mt-0.5" />
+                  <span className="text-sm font-semibold text-[#0A1D3B] dark:text-slate-100">
+                    {item}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-4 pt-2">
+              <Link to="/about" className="btn-primary text-sm gap-2">
+                About Our Approach
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/use-cases"
+                className="px-6 py-3 rounded-xl border border-[#E5E0D5] dark:border-[#1E3563] bg-[#FAF7F2] dark:bg-[#0F2144] hover:border-[#C6972C] text-sm font-bold text-[#0A1D3B] dark:text-white transition-colors"
+              >
+                Explore Use Cases
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <Services />
+      {/* 3. Core Services Showcase */}
+      <Services limit={6} />
 
-      <section className="py-32 px-6 bg-bg-secondary relative overflow-hidden">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-24"
-          >
-            <h2 className="text-5xl md:text-7xl font-black tracking-tighter mb-6">
-              THE <span className="text-primary-light">MARXLYTE</span> JOURNEY
-            </h2>
-            <p className="text-xl text-text-secondary max-w-2xl mx-auto">How we take you from invisible to industry leader.</p>
-          </motion.div>
+      {/* 4. Featured Use Cases */}
+      <section className="py-20 lg:py-24 px-6 bg-white dark:bg-[#050D1E] border-b border-[#E5E0D5] dark:border-[#1E3563]">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+                Real-World Applications
+              </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+                How Organisations Deploy Marxlyte
+              </h2>
+              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                Structured use cases connecting business bottlenecks to clear digital architecture and measurable outcomes.
+              </p>
+            </div>
+            <Link to="/use-cases" className="btn-primary px-6 py-3 text-xs uppercase tracking-wider">
+              View All Use Cases
+            </Link>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              { step: '01', title: 'Audit', desc: 'We scan your business for leaks and missed opportunities.' },
-              { step: '02', title: 'Strategy', desc: 'We build an aggressive visibility and lead gen roadmap.' },
-              { step: '03', title: 'Execution', desc: 'Our team handles the content, ads, and management.' },
-              { step: '04', title: 'Growth', desc: 'You focus on operations while the customers roll in.' },
-            ].map((item, idx) => (
-              <motion.div 
-                key={idx}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.15 }}
-                whileHover={{ y: -10, scale: 1.02 }}
-                className="glass-card p-10 space-y-6 relative group hover:border-primary/60 transition-all duration-500 rounded-[2.5rem]"
-              >
-                <span className="text-7xl font-black text-white/5 group-hover:text-primary/20 transition-colors absolute top-6 right-8 pointer-events-none">{item.step}</span>
-                <div className="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center font-black text-xl shadow-lg shadow-primary/30">
-                  {item.step}
-                </div>
-                <h3 className="text-3xl font-black tracking-tight">{item.title}</h3>
-                <p className="text-text-secondary text-lg leading-relaxed">{item.desc}</p>
-              </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+            {featuredUseCases.map((uc, idx) => (
+              <div key={uc.id} className="h-full">
+                <Reveal delay={idx * 0.05} className="h-full">
+                  <article className="surface-card overflow-hidden h-full flex flex-col group">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#0A1D3B]">
+                      <img
+                        src={uc.imageUrl || '/assets/images/usecase_growth_strategy_1796322445165.jpg'}
+                        alt={uc.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
+                      <div className="space-y-3">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#9E7416] dark:text-[#E2B84B]">
+                          {uc.category} · {uc.industry}
+                        </p>
+                        <h3 className="text-xl font-bold text-[#0A1D3B] dark:text-white leading-snug">
+                          {uc.title}
+                        </h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {uc.summary}
+                        </p>
+                      </div>
+
+                      <div className="space-y-3 pt-4 border-t border-[#E5E0D5] dark:border-[#1E3563] text-xs">
+                        <div>
+                          <span className="font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Problem Solved:{' '}
+                          </span>
+                          <span className="text-slate-700 dark:text-slate-200 line-clamp-2">
+                            {uc.problem}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedUseCase(uc)}
+                          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A1D3B] dark:text-[#E2B84B] hover:text-[#9E7416] cursor-pointer"
+                        >
+                          Inspect Problem &amp; Solution
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* 5. Selected Projects & Portfolio Showcase */}
+      <section className="py-20 lg:py-24 px-6 bg-[#FAF7F2] dark:bg-[#0A1733] border-b border-[#E5E0D5] dark:border-[#1E3563]">
+        <div className="max-w-7xl mx-auto space-y-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+                Selected Portfolio
+              </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+                Projects &amp; Delivered Systems
+              </h2>
+              <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg">
+                Featured digital builds, diagnostic engines, and campaign transformations maintained via our Admin CMS.
+              </p>
+            </div>
+            <Link to="/portfolio" className="btn-primary px-6 py-3 text-xs uppercase tracking-wider">
+              Full Portfolio
+            </Link>
+          </Reveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+            {featuredProjects.map((proj, idx) => (
+              <div key={proj.id} className="h-full">
+                <Reveal delay={idx * 0.05} className="h-full">
+                  <article className="surface-card overflow-hidden h-full flex flex-col group">
+                    <div className="aspect-[4/3] w-full overflow-hidden bg-[#0A1D3B] relative">
+                      <img
+                        src={proj.imageUrl || '/assets/images/project_digital_platform_1796322445939.jpg'}
+                        alt={proj.title}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      {proj.metricsBadge && (
+                        <div className="absolute top-3 left-3 px-3 py-1 rounded-lg bg-[#0A1D3B]/90 border border-[#C6972C]/60 text-[11px] font-bold text-[#E2B84B]">
+                          {proj.metricsBadge}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="space-y-2.5">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#9E7416] dark:text-[#E2B84B]">
+                          {proj.category}
+                          {proj.clientName ? ` · ${proj.clientName}` : ''}
+                        </p>
+                        <h3 className="text-xl font-bold text-[#0A1D3B] dark:text-white leading-snug">
+                          {proj.title}
+                        </h3>
+                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {proj.summary}
+                        </p>
+                        {Array.isArray(proj.tags) && proj.tags.length > 0 && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                            {proj.tags.join(' · ')}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="pt-4 border-t border-[#E5E0D5] dark:border-[#1E3563] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProject(proj)}
+                          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A1D3B] dark:text-[#E2B84B] hover:text-[#9E7416] cursor-pointer"
+                        >
+                          Project Breakdown
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                        {proj.projectUrl && (
+                          <a
+                            href={proj.projectUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open ${proj.title}`}
+                            className="text-slate-500 dark:text-slate-300 hover:text-[#9E7416]"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Key Statistics & Benchmarks Band (Deep Navy + Gold) */}
+      <section className="py-16 lg:py-20 px-6 bg-[#0A1D3B] text-white border-b border-[#1E3563]">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {(s.keyStats || []).map((stat, idx) => (
+              <div
+                key={idx}
+                className="p-6 rounded-2xl bg-[#0F274F]/70 border border-[#C6972C]/30 space-y-2"
+              >
+                <div className="text-3xl sm:text-4xl font-extrabold text-[#E2B84B] tabular-nums">
+                  <AnimatedMetric value={stat.value} />
+                </div>
+                <div className="text-sm font-bold text-white">{stat.label}</div>
+                {stat.note && <div className="text-xs text-slate-300">{stat.note}</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Industries Served & 4-Step Process */}
+      <section className="py-20 lg:py-24 px-6 bg-white dark:bg-[#050D1E] border-b border-[#E5E0D5] dark:border-[#1E3563]">
+        <div className="max-w-7xl mx-auto space-y-20">
+          {/* Industries */}
+          <div className="space-y-10">
+            <Reveal className="max-w-2xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+                Industries We Serve
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+                Sector-Specific Digital Execution
+              </h2>
+              <p className="text-slate-600 dark:text-slate-300">
+                Tailored positioning, acquisition, and conversion engineering across B2B and consumer verticals.
+              </p>
+            </Reveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {INDUSTRIES_SERVED.map((ind) => {
+                const Icon = (Icons as Record<string, any>)[ind.icon] || Icons.Building2;
+                return (
+                  <div key={ind.name} className="surface-card p-6 flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] dark:bg-[#142D57] border border-[#E5E0D5] dark:border-[#1E3563] text-[#9E7416] dark:text-[#E2B84B] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="text-base font-bold text-[#0A1D3B] dark:text-white">{ind.name}</h3>
+                      <p className="text-sm text-slate-600 dark:text-slate-300">{ind.detail}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4-Step Process */}
+          <div className="space-y-10 pt-10 border-t border-[#E5E0D5] dark:border-[#1E3563]">
+            <Reveal className="max-w-2xl space-y-3">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+                Our Process &amp; Approach
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+                From Audit Evidence to Compounding Growth
+              </h2>
+            </Reveal>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {PROCESS_STEPS.map((step) => (
+                <div
+                  key={step.step}
+                  className="surface-card p-6 bg-[#FAF7F2] dark:bg-[#0F2144] space-y-4"
+                >
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#0A1D3B] dark:bg-[#C6972C] text-[#E2B84B] dark:text-[#050D1E] font-mono text-sm font-bold">
+                    {step.step}
+                  </div>
+                  <h3 className="text-lg font-bold text-[#0A1D3B] dark:text-white">{step.title}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {step.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Live Automated Business Scanner & ROI Calculator */}
+      <BusinessGrowthScanner />
       <ROICalculator />
 
-      {/* Marketing Myths Section */}
-      <section className="py-24 px-6 bg-bg-main">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold">Marketing <span className="text-primary-light">Myths vs Truth</span></h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { myth: "Posting randomly is enough", truth: "Consistency and strategy win the market share." },
-              { myth: "Only big businesses need marketing", truth: "Small brands need it even more to survive." },
-              { myth: "Social media is just for likes", truth: "Social media is a lead and revenue engine." },
-            ].map((item, idx) => (
-              <div key={idx} className="card p-8 space-y-6 hover:border-primary transition-all">
-                <div className="space-y-2">
-                  <span className="text-xs font-bold text-red-400 uppercase tracking-widest">The Myth</span>
-                  <p className="text-xl font-bold text-text-secondary line-through">{item.myth}</p>
-                </div>
-                <div className="space-y-2">
-                  <span className="text-xs font-bold text-primary-light uppercase tracking-widest">The Truth</span>
-                  <p className="text-xl font-bold text-white">{item.truth}</p>
-                </div>
-              </div>
-            ))}
+      {/* 9. Client Success Stories & Testimonials */}
+      <Testimonials />
+
+      {/* 10. High-Impact Call to Action */}
+      <section className="py-20 px-6 bg-[#0A1D3B] text-white border-t border-[#1E3563]">
+        <div className="max-w-5xl mx-auto text-center space-y-6">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#E2B84B]">
+            Take Action Today
+          </p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+            {s.ctaTitle}
+          </h2>
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            {s.ctaSubtitle}
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-2">
+            <Link to="/free-audit" className="btn-gold px-8 py-3.5 text-sm sm:text-base gap-2">
+              Start 5-Step Free Audit
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/scan"
+              className="px-7 py-3.5 rounded-xl border border-white/25 hover:border-[#E2B84B] text-white font-bold text-sm sm:text-base transition-colors"
+            >
+              Run Instant Website Scan
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Daily Tips Feed */}
-      <section className="py-12 bg-bg-secondary border-y border-border-subtle overflow-hidden">
-        <div className="flex whitespace-nowrap animate-marquee">
-          {[
-            "Consistency is the key to visibility.",
-            "Your website is your 24/7 salesperson.",
-            "Paid ads are an investment, not an expense.",
-            "Branding is what people say when you're not in the room.",
-            "Leads are the lifeblood of your business.",
-          ].map((tip, idx) => (
-            <div key={idx} className="flex items-center gap-4 px-12">
-              <Zap className="w-5 h-5 text-primary-light" />
-              <span className="text-lg font-bold uppercase tracking-tighter">{tip}</span>
-            </div>
-          ))}
-          {/* Duplicate for seamless loop */}
-          {[
-            "Consistency is the key to visibility.",
-            "Your website is your 24/7 salesperson.",
-            "Paid ads are an investment, not an expense.",
-            "Branding is what people say when you're not in the room.",
-            "Leads are the lifeblood of your business.",
-          ].map((tip, idx) => (
-            <div key={idx + 10} className="flex items-center gap-4 px-12">
-              <Zap className="w-5 h-5 text-primary-light" />
-              <span className="text-lg font-bold uppercase tracking-tighter">{tip}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-      
-      <Testimonials />
+      {/* Contact Form Section */}
       <Contact />
+
+      {/* Use Case Detail Modal */}
+      {selectedUseCase && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setSelectedUseCase(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0F2144] border border-[#E5E0D5] dark:border-[#1E3563] overflow-hidden shadow-2xl my-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="aspect-[16/9] w-full overflow-hidden bg-[#0A1D3B] relative">
+              <img
+                src={selectedUseCase.imageUrl || '/assets/images/usecase_growth_strategy_1796322445165.jpg'}
+                alt={selectedUseCase.title}
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedUseCase(null)}
+                aria-label="Close details"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#0A1D3B]/90 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 md:p-8 space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9E7416] dark:text-[#E2B84B]">
+                  {selectedUseCase.category} · {selectedUseCase.industry}
+                </p>
+                <h3 className="text-2xl font-extrabold text-[#0A1D3B] dark:text-white mt-1">
+                  {selectedUseCase.title}
+                </h3>
+              </div>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <h4 className="font-bold text-[#0A1D3B] dark:text-white">The Challenge</h4>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1">{selectedUseCase.problem}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-[#0A1D3B] dark:text-white">Our Approach &amp; Solution</h4>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1">{selectedUseCase.approach}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-[#9E7416] dark:text-[#E2B84B]">Measured Outcome</h4>
+                  <p className="text-slate-700 dark:text-slate-200 mt-1">{selectedUseCase.outcome}</p>
+                </div>
+              </div>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link to="/free-audit" className="btn-primary text-xs">
+                  Apply This Solution to Your Business
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Project Detail Modal */}
+      {selectedProject && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#0F2144] border border-[#E5E0D5] dark:border-[#1E3563] overflow-hidden shadow-2xl my-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="aspect-[16/9] w-full overflow-hidden bg-[#0A1D3B] relative">
+              <img
+                src={selectedProject.imageUrl || '/assets/images/project_digital_platform_1796322445939.jpg'}
+                alt={selectedProject.title}
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close project"
+                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#0A1D3B]/90 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 md:p-8 space-y-5">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#9E7416] dark:text-[#E2B84B]">
+                  {selectedProject.category}
+                  {selectedProject.clientName ? ` · ${selectedProject.clientName}` : ''}
+                </p>
+                <h3 className="text-2xl font-extrabold text-[#0A1D3B] dark:text-white mt-1">
+                  {selectedProject.title}
+                </h3>
+              </div>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <h4 className="font-bold text-[#0A1D3B] dark:text-white">Problem Solved</h4>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1">{selectedProject.problem}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-[#0A1D3B] dark:text-white">Architecture &amp; Execution</h4>
+                  <p className="text-slate-600 dark:text-slate-300 mt-1">{selectedProject.approach}</p>
+                </div>
+                <div>
+                  <h4 className="font-bold text-[#9E7416] dark:text-[#E2B84B]">Outcome</h4>
+                  <p className="text-slate-700 dark:text-slate-200 mt-1">{selectedProject.outcome}</p>
+                </div>
+              </div>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link to="/free-audit" className="btn-primary text-xs">
+                  Request Similar Build
+                </Link>
+                {selectedProject.projectUrl && (
+                  <a
+                    href={selectedProject.projectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2.5 rounded-xl border border-[#E5E0D5] dark:border-[#1E3563] text-xs font-bold text-[#0A1D3B] dark:text-white inline-flex items-center gap-1.5"
+                  >
+                    Visit Project
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

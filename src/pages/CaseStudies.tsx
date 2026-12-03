@@ -1,84 +1,120 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { useCms } from '../context/CmsContext';
 
 export default function CaseStudies() {
-  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const { cms } = useCms();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-  const cases = [
-    {
-      title: 'Scaling a Local Service Business',
-      problem: 'Zero online presence, relying entirely on word-of-mouth.',
-      strategy: 'Full SMM overhaul + Targeted Meta Ads + Lead Gen Funnel.',
-      results: 'Generated 120+ qualified leads in the first 30 days.',
-      breakdown: 'We rebuilt their local search footprint, launched high-intent Meta lead campaigns, and automated WhatsApp follow-ups to convert 34% of inbound inquiries.',
-      image: 'https://picsum.photos/seed/case1/800/400'
-    },
-    {
-      title: 'E-commerce Brand Explosion',
-      problem: 'High traffic but low conversion and weak brand trust.',
-      strategy: 'Premium Content Creation + PR Campaign + Website Optimization.',
-      results: 'Conversion rate jumped from 1.2% to 4.5% in 60 days.',
-      breakdown: 'By pairing studio-grade product reels with streamlined checkout UX and targeted retargeting sequences, average order value rose by 28% alongside conversion.',
-      image: 'https://picsum.photos/seed/case2/800/400'
-    }
+  const combinedCases = [
+    ...cms.projects.map((p) => ({
+      uid: `project-${p.id}`,
+      title: p.title,
+      subtitle: `${p.category}${p.clientName ? ` · ${p.clientName}` : ''}`,
+      problem: p.problem,
+      approach: p.approach,
+      outcome: p.outcome,
+      summary: p.summary,
+      image: p.imageUrl || '/assets/images/project_digital_platform_1796322445939.jpg',
+    })),
+    ...cms.useCases.map((u) => ({
+      uid: `usecase-${u.id}`,
+      title: u.title,
+      subtitle: `${u.category} · ${u.industry}`,
+      problem: u.problem,
+      approach: u.approach,
+      outcome: u.outcome,
+      summary: u.summary,
+      image: u.imageUrl || '/assets/images/usecase_growth_strategy_1796322445165.jpg',
+    })),
   ];
 
   return (
-    <div className="pt-32 pb-24 px-6 bg-bg-main">
-      <div className="max-w-5xl mx-auto space-y-16">
+    <div className="pt-28 pb-24 px-6 bg-[#FAF7F2] dark:bg-[#050D1E] min-h-screen">
+      <div className="max-w-5xl mx-auto space-y-12">
         <div className="space-y-4">
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter">CASE <span className="text-primary-light">STUDIES.</span></h1>
-          <p className="text-xl text-text-secondary">Deep dives into how we solve complex growth problems.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9E7416] dark:text-[#E2B84B]">
+            Client Success Stories
+          </p>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0A1D3B] dark:text-white">
+            Deep Dives &amp; Case Studies
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300">
+            Examine the bottlenecks, architectural strategies, and operational outcomes behind our featured engagements.
+          </p>
         </div>
 
-        <div className="space-y-12">
-          {cases.map((c, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="glass-card overflow-hidden hover:border-primary/60 transition-colors"
-            >
-              <div className="aspect-video w-full overflow-hidden">
-                <img src={c.image} alt={c.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-              </div>
-              <div className="p-8 md:p-12 space-y-8">
-                <h2 className="text-3xl md:text-4xl font-bold">{c.title}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-bold text-red-400 uppercase tracking-widest">The Problem</h4>
-                    <p className="text-text-secondary">{c.problem}</p>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-bold text-primary-light uppercase tracking-widest">The Strategy</h4>
-                    <p className="text-text-secondary">{c.strategy}</p>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-bold text-emerald-400 uppercase tracking-widest">The Results</h4>
-                    <p className="text-text-secondary">{c.results}</p>
-                  </div>
+        <div className="space-y-10">
+          {combinedCases.map((c) => {
+            const expanded = expandedId === c.uid;
+            return (
+              <article key={c.uid} className="surface-card overflow-hidden">
+                <div className="aspect-[16/9] w-full overflow-hidden bg-[#0A1D3B]">
+                  <img
+                    src={c.image}
+                    alt={c.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                {expandedIdx === idx && (
-                  <div className="p-6 rounded-xl bg-bg-secondary border border-border-subtle space-y-4">
-                    <p className="text-text-main leading-relaxed">{c.breakdown}</p>
-                    <Link to="/contact" className="btn-primary text-sm">
-                      Request a Similar Strategy
-                    </Link>
+                <div className="p-7 md:p-10 space-y-6">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#9E7416] dark:text-[#E2B84B]">
+                      {c.subtitle}
+                    </p>
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-[#0A1D3B] dark:text-white mt-1">
+                      {c.title}
+                    </h2>
                   </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setExpandedIdx(expandedIdx === idx ? null : idx)}
-                  className="flex items-center gap-2 text-primary-light font-bold group"
-                >
-                  {expandedIdx === idx ? 'Hide Breakdown' : 'Read Full Case Study'}
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </div>
-            </motion.div>
-          ))}
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
+                    <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563] space-y-1.5">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                        The Problem
+                      </h3>
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{c.problem}</p>
+                    </div>
+                    <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563] space-y-1.5">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#0A1D3B] dark:text-[#E2B84B]">
+                        Our Solution
+                      </h3>
+                      <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{c.approach}</p>
+                    </div>
+                    <div className="p-4 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#E5E0D5] dark:border-[#1E3563] space-y-1.5">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        Outcome
+                      </h3>
+                      <p className="text-slate-700 dark:text-slate-200 leading-relaxed font-medium">
+                        {c.outcome}
+                      </p>
+                    </div>
+                  </div>
+
+                  {expanded && (
+                    <div className="p-5 rounded-xl bg-[#FAF7F2] dark:bg-[#0A1733] border border-[#C6972C]/40 space-y-4">
+                      <p className="text-sm text-[#0A1D3B] dark:text-slate-200 leading-relaxed">
+                        {c.summary}
+                      </p>
+                      <Link to="/free-audit" className="btn-primary text-xs">
+                        Request a Strategy Audit for Your Brand
+                      </Link>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(expanded ? null : c.uid)}
+                    className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0A1D3B] dark:text-[#E2B84B] hover:text-[#9E7416] cursor-pointer"
+                  >
+                    {expanded ? 'Hide Executive Summary' : 'Read Executive Summary'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </div>
