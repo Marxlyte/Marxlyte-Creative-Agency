@@ -2,11 +2,12 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { SERVICES } from '../constants';
 import * as Icons from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { cn } from '../lib/utils';
 
 export default function Services() {
   return (
-    <section id="services" className="py-24 px-6 relative overflow-hidden">
+    <section id="services" className="py-24 px-6 relative overflow-hidden bg-bg-main">
       <div className="max-w-7xl mx-auto">
         <motion.div 
           initial={{ opacity: 0, y: 30 }}
@@ -18,19 +19,18 @@ export default function Services() {
           <div className="space-y-4 max-w-2xl">
             <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-[0.9]">
               DOMINATING THE <br />
-              <span className="text-brand-orange">DIGITAL LANDSCAPE</span>
+              <span className="text-primary-light">DIGITAL LANDSCAPE</span>
             </h2>
-            <p className="text-xl text-gray-400 leading-relaxed">
+            <p className="text-xl text-text-secondary leading-relaxed">
               We don't just offer services. We build aggressive growth engines that work while you focus on your business.
             </p>
           </div>
-          <motion.button 
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-10 py-5 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all font-black tracking-widest text-sm backdrop-blur-md"
+          <Link
+            to="/services"
+            className="btn-primary px-8 py-4 text-sm tracking-widest uppercase"
           >
             VIEW ALL SERVICES
-          </motion.button>
+          </Link>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -43,32 +43,30 @@ export default function Services() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -15, rotateY: 5 }}
+                whileHover={{ y: -12 }}
                 className={cn(
-                  "group p-10 glass-card rounded-[2.5rem] border-white/5 hover:border-brand-orange/30 transition-all duration-700 relative overflow-hidden perspective-1000",
-                  service.featured && "border-brand-orange/20 bg-white/5"
+                  "group p-10 glass-card rounded-[2.5rem] hover:border-primary/60 transition-all duration-500 relative overflow-hidden",
+                  service.featured && "border-primary/40"
                 )}
               >
-                {/* Hover Glow */}
-                <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 
                 <div className="relative z-10">
-                  <motion.div 
-                    whileHover={{ rotate: 360, scale: 1.1 }}
-                    transition={{ duration: 0.8, ease: "anticipate" }}
-                    className="mb-8 inline-flex p-5 rounded-2xl bg-white/5 group-hover:bg-white/10 group-hover:text-brand-orange transition-all duration-500 shadow-xl"
-                  >
+                  <div className="mb-8 inline-flex p-5 rounded-2xl bg-white/5 group-hover:bg-primary group-hover:text-white text-primary-light transition-all duration-300 shadow-xl">
                     <Icon className="w-10 h-10" />
-                  </motion.div>
-                  <h3 className="text-3xl font-black mb-4 tracking-tight group-hover:text-brand-orange transition-colors">
+                  </div>
+                  <h3 className="text-3xl font-black mb-4 tracking-tight group-hover:text-primary-light transition-colors">
                     {service.title}
                   </h3>
-                  <p className="text-gray-400 leading-relaxed text-lg group-hover:text-gray-300 transition-colors">
+                  <p className="text-text-secondary leading-relaxed text-lg group-hover:text-gray-200 transition-colors">
                     {service.description}
                   </p>
-                  <div className="mt-10 flex items-center gap-3 text-sm font-black tracking-widest text-brand-orange opacity-0 group-hover:opacity-100 translate-x-[-20px] group-hover:translate-x-0 transition-all duration-700">
-                    LEARN MORE <Icons.ArrowRight className="w-5 h-5" />
-                  </div>
+                  <Link
+                    to="/contact"
+                    className="mt-10 inline-flex items-center gap-3 text-sm font-black tracking-widest text-primary-light opacity-80 group-hover:opacity-100 transition-all duration-300"
+                  >
+                    LEARN MORE <Icons.ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Link>
                 </div>
               </motion.div>
             );

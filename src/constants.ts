@@ -155,3 +155,36 @@ export const SCANNER_QUESTIONS: ScannerQuestion[] = [
     ]
   }
 ];
+
+export const SERVICE_FINDER_QUESTIONS = [
+  {
+    id: 1,
+    question: "What is your primary business goal right now?",
+    options: [
+      { label: "Get more high-quality leads", services: ['lead-gen', 'paid-ads', 'funnels'] },
+      { label: "Build brand authority & trust", services: ['pr', 'branding', 'content'] },
+      { label: "Increase social media presence", services: ['smm', 'sm-marketing', 'content'] },
+      { label: "Improve website performance", services: ['web-design', 'seo', 'funnels'] }
+    ]
+  },
+  {
+    id: 2,
+    question: "What is your biggest marketing challenge?",
+    options: [
+      { label: "Nobody knows we exist", services: ['seo', 'pr', 'smm'] },
+      { label: "We get traffic but no sales", services: ['funnels', 'web-design', 'lead-gen'] },
+      { label: "Our content looks unprofessional", services: ['content', 'branding'] },
+      { label: "We don't have time for marketing", services: ['smm', 'lead-gen'] }
+    ]
+  },
+  {
+    id: 3,
+    question: "Which platform is most important for your audience?",
+    options: [
+      { label: "Instagram / Facebook", services: ['smm', 'sm-marketing', 'paid-ads'] },
+      { label: "LinkedIn (B2B)", services: ['paid-ads', 'lead-gen', 'pr'] },
+      { label: "Google Search", services: ['seo', 'paid-ads'] },
+      { label: "All of the above", services: ['smm', 'paid-ads', 'branding'] }
+    ]
+  }
+];
